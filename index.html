@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Exploradores de rocas y minerales</title>
+<style>
+:root{--bg:#f3ece0;--card:#fffaf1;--ink:#2b2118;--mute:#7a6a58;--line:#d9cbb6;--acc:#b5532a;--ok:#2e9d5b;--bad:#d64545;--gold:#e0a800;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1812;--card:#2b2219;--ink:#f5ebdc;--mute:#b3a28c;--line:#4a3b2c;--acc:#e8875a}}
+:root[data-theme="dark"]{--bg:#1f1812;--card:#2b2219;--ink:#f5ebdc;--mute:#b3a28c;--line:#4a3b2c;--acc:#e8875a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;font-size:18px;line-height:1.35}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:clamp(28px,6vw,46px);margin:8px 0;color:var(--acc);line-height:1.05}
+h2{margin:6px 0}
+.card{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:18px;margin:12px 0}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:16px;padding:12px 22px;background:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+button.ghost{background:transparent;color:var(--ink);border:3px solid var(--line)}
+input{font:inherit;width:100%;padding:10px 14px;border-radius:14px;border:3px solid var(--line);background:var(--bg);color:var(--ink);margin:5px 0}
+.hide{display:none!important}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.pl{background:var(--card);border:4px solid var(--line);border-radius:20px;padding:12px}
+.pl.act{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 30%,transparent)}
+.pl .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pl .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .sc{font-size:26px;font-weight:800;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:8px}
+.cell{aspect-ratio:1;border-radius:8px;background:var(--line);font-size:11px;display:grid;place-items:center;color:var(--mute);transition:background .3s}
+.cell.ok{background:var(--ok);color:#fff}.cell.bad{background:var(--bad);color:#fff}
+.q{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-weight:700}
+.badge{padding:2px 12px;border-radius:99px;background:var(--gold);color:#2b2118}
+.qt{font-size:clamp(21px,4vw,28px);font-weight:800;margin:10px 0 14px}
+.bar{height:16px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);width:100%;transition:width .1s linear,background .3s}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{text-align:left;background:var(--bg);color:var(--ink);border:3px solid var(--line);font-size:19px}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.turn{font-size:22px;font-weight:800}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:24px 0 10px;min-height:260px}
+.pod{width:min(30%,200px);text-align:center}
+.pod .nm{font-weight:800;font-size:20px;overflow-wrap:anywhere}
+.pod .blk{border-radius:16px 16px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:10px;font-size:32px;font-weight:800;color:#2b2118;margin-top:6px}
+.p1 .blk{height:190px;background:#f2c230}.p2 .blk{height:140px;background:#c9ced6}.p3 .blk{height:100px;background:#d99a62}
+.blk small{font-size:18px}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;text-align:left;border-bottom:2px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<section id="setup">
+<h1>⛏️ Exploradores de rocas y minerales</h1>
+<div class="card">
+<h2>¿Quién juega? (de 1 a 3 jugadores)</h2>
+<input id="n1" maxlength="14" placeholder="Jugador 1" aria-label="Nombre del jugador 1">
+<input id="n2" maxlength="14" placeholder="Jugador 2 (opcional)" aria-label="Nombre del jugador 2">
+<input id="n3" maxlength="14" placeholder="Jugador 3 (opcional)" aria-label="Nombre del jugador 3">
+<p style="color:var(--mute);margin:8px 0">24 preguntas en 4 rondas. Nivel 1: +1 · Nivel 2: +2 · Nivel 3: +3. Cada fallo o tiempo agotado: −1. Quien acierte más en una ronda gana +3 extra (empate: +1 cada uno).</p>
+<button id="start">¡Empezar!</button>
+</div>
+</section>
+
+<section id="game" class="hide">
+<div id="players" class="players"></div>
+<div class="card">
+<div class="turn" id="turn"></div>
+<div class="q"><span id="qn"></span><span class="badge" id="lv"></span><span id="tm"></span></div>
+<div class="bar"><i id="bar"></i></div>
+<div class="qt" id="qt"></div>
+<div class="opts" id="opts"></div>
+</div>
+</section>
+
+<section id="round" class="hide card">
+<h2 id="rt"></h2>
+<table id="rtab"></table>
+<div class="row"><button id="rnext">Siguiente</button></div>
+</section>
+
+<section id="end" class="hide">
+<h1>🏆 ¡Podio final!</h1>
+<div id="podium" class="podium"></div>
+<div class="card"><table id="ftab"></table></div>
+<div class="row"><button id="again">Jugar otra vez</button></div>
+</section>
+</main>
+<script>
+// [nivel, pregunta, correcta, incorrecta, incorrecta]
+const Q=[
+[1,"¿De qué está compuesta una roca?","De minerales.","De agua y aire únicamente.","Solo de metales líquidos."],
+[1,"¿Cuál es el mineral más abundante en la corteza terrestre?","El feldespato.","El talco.","El cinabrio."],
+[1,"¿Qué es un mineral?","Un material sólido e inerte que se forma en la naturaleza.","Un líquido que forma los ríos.","Un resto de planta fósil reciente."],
+[1,"¿A partir de qué se forman las rocas magmáticas?","Del magma que se encuentra en el interior de la Tierra.","De la arena acumulada en las playas.","De la evaporación del agua de los lagos."],
+[1,"¿Cómo se llaman las explotaciones a cielo abierto donde se extraen rocas como el granito, el mármol o la caliza?","Canteras.","Embalses.","Refinerías."],
+[1,"¿Qué mineral se utiliza en la construcción?","El yeso.","El cinabrio.","El corindón."],
+[1,"¿Qué mineral tiene propiedades magnéticas y es conocido desde la antigüedad?","La magnetita.","La calcita.","La arcilla."],
+[1,"¿Cómo se denomina la escala que mide la dureza de los minerales del 1 al 10?","Escala de Mohs.","Escala de Richter.","Escala Celsius."],
+[2,"¿Cómo se forman las rocas metamórficas?","Cuando las rocas sedimentarias o magmáticas son sometidas a grandes presiones y altas temperaturas.","Cuando el viento transporta barro hacia las montañas.","Cuando el agua del mar se congela en invierno."],
+[2,"¿Qué tres minerales forman parte del granito como minerales más abundantes?","Feldespato, cuarzo y mica.","Talco, yeso y calcita.","Cinabrio, diamante y corindón."],
+[2,"¿De qué material procede la roca sedimentaria llamada arenisca?","De la arena.","De restos de vegetales quemados.","Del enfriamiento de la lava en el fondo del mar."],
+[2,"¿De qué roca procede el mármol cuando actúa el metamorfismo?","De la caliza.","Del basalto.","Del carbón."],
+[2,"¿A qué se llama «brillo» de un mineral?","A la forma en que el mineral refleja la luz.","A lo difícil que resulta rayarlo.","A su capacidad para atraer objetos de hierro."],
+[2,"¿Qué mineral forma las rocas calizas?","La calcita.","El cuarzo.","La mica."],
+[2,"¿Cómo se llaman los minerales cuando presentan formas geométricas?","Cristales.","Sedimentos.","Magmas."],
+[2,"¿Qué ocurre cuando las rocas extraídas de las canteras se trituran en distintos tamaños?","Se emplean para firmes de carretera, fabricar cemento o usos industriales como detergentes o pinturas.","Se convierten automáticamente en minerales puros.","Pierden todas sus propiedades físicas."],
+[3,"¿Cuál es el origen del carbón como roca sedimentaria?","Grandes cantidades de organismos vegetales muertos acumulados como sedimentos.","La solidificación rápida de magma en la superficie terrestre.","La acumulación de bloques de granito en los glaciares."],
+[3,"¿De qué roca procede la pizarra tras someterse a grandes presiones y altas temperaturas?","De la arcilla.","Del basalto.","De la arenisca."],
+[3,"¿Qué tipo de roca sedimentaria es la caliza según su origen?","Procede de minerales disueltos en agua que solidifican cuando el agua se evapora.","Procede de fragmentos grandes de granito transportados por el viento.","Procede de restos de plantas acumuladas en pantanos."],
+[3,"Según la escala de Mohs, ¿qué pareja ordena correctamente un mineral blando y uno duro?","Talco (1, más blando) y diamante (10, más duro).","Diamante (1, más blando) y talco (10, más duro).","Yeso (9, más blando) y corindón (2, más duro)."],
+[3,"¿Por qué los ríos, los glaciares y el viento son importantes en la formación de las rocas sedimentarias?","Porque transportan sedimentos a zonas bajas donde se depositan y acumulan en capas.","Porque funden los minerales del interior de la Tierra.","Porque transforman el diamante en talco."],
+[3,"¿Cuál de las siguientes afirmaciones sobre el color de los minerales es correcta?","El color ayuda a identificar minerales; por ejemplo, el cinabrio tiene color rojo bermellón.","El color no sirve nunca para identificar minerales.","Todos los minerales tienen el mismo color rojo bermellón del cinabrio."],
+[3,"¿Qué diferencia hay entre una cantera y una mina subterránea?","Las canteras son explotaciones a cielo abierto y las minas subterráneas tienen sistemas de pozos y galerías.","Las canteras solo extraen minerales líquidos y las minas subterráneas solo extraen arena.","No existe ninguna diferencia entre ambos términos."],
+[3,"¿Qué dos ejemplos de rocas magmáticas aparecen clasificados en el tema?","Granito y basalto.","Mármol y pizarra.","Arcilla y carbón."]
+];
+const ROUND=6, TIME={1:140,2:150,3:160};
+const cur=()=>order[(qi+pi*8)%order.length];
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const show=id=>["setup","game","round","end"].forEach(s=>$(s).classList.toggle("hide",s!==id));
+let P=[],order=[],qi=0,pi=0,left=0,tick=null,locked=false,rnd=0;
+
+$("start").onclick=()=>{
+  P=[1,2,3].map(i=>$("n"+i).value.trim()).filter(Boolean).map(n=>({name:n,score:0,marks:[],rc:0,bonus:0,ok:0}));
+  if(!P.length){$("n1").focus();return}
+  order=shuffle(Q.map((_,i)=>i));qi=0;pi=0;rnd=0;
+  show("game");drawPlayers();ask();
+};
+$("again").onclick=()=>{show("setup")};
+
+function drawPlayers(){
+  $("players").innerHTML=P.map((p,i)=>`<div class="pl ${i===pi?"act":""}"><div class="top"><span class="nm">${esc(p.name)}</span><span class="sc">${p.score}</span></div><div class="grid">${order.map((_,k)=>`<div class="cell ${p.marks[k]||""}">${k+1}</div>`).join("")}</div></div>`).join("");
+}
+function ask(){
+  const q=Q[cur()],lv=q[0];
+  locked=false;left=TIME[lv];const total=left;
+  $("turn").textContent="🎯 Turno de "+P[pi].name;
+  $("qn").textContent="Pregunta "+(qi+1)+" de "+order.length;
+  $("lv").textContent="Nivel "+lv+" · "+lv+(lv>1?" puntos":" punto");
+  $("qt").textContent=q[1];
+  const opts=shuffle([{t:q[2],c:true},{t:q[3]},{t:q[4]}]);
+  $("opts").innerHTML="";
+  opts.forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent="abc"[i]+") "+o.t;b.onclick=()=>answer(b,o.c);b._c=o.c;$("opts").appendChild(b)});
+  drawPlayers();
+  clearInterval(tick);upd(total);
+  const t0=Date.now();
+  tick=setInterval(()=>{left=total-(Date.now()-t0)/1000;if(left<=0){left=0;upd(total);answer(null,false)}else upd(total)},100);
+}
+function upd(total){
+  {const s=Math.ceil(left);$("tm").textContent="⏱️ "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+  const b=$("bar");b.style.width=(left/total*100)+"%";b.style.background=left/total<.25?"var(--bad)":left/total<.5?"var(--gold)":"var(--ok)";
+}
+function answer(btn,correct){
+  if(locked)return;locked=true;clearInterval(tick);
+  const p=P[pi],lv=Q[cur()][0];
+  [...$("opts").children].forEach(b=>{b.disabled=true;if(b._c)b.classList.add("ok")});
+  if(btn&&!correct)btn.classList.add("bad");
+  if(correct){p.score+=lv;p.rc++;p.ok++;p.marks[qi]="ok"}else{p.score-=1;p.marks[qi]="bad"}
+  drawPlayers();
+  setTimeout(next,1600);
+}
+function next(){
+  pi++;
+  if(pi>=P.length){
+    pi=0;
+    if((qi+1)%ROUND===0||qi+1===order.length){return endRound()}
+    qi++;
+  }
+  ask();
+}
+function endRound(){
+  rnd++;
+  const mx=Math.max(...P.map(p=>p.rc));
+  const win=mx>0?P.filter(p=>p.rc===mx):[];
+  const extra=win.length===1?3:1;
+  win.forEach(p=>{p.score+=extra;p.bonus+=extra});
+  $("rt").textContent="🏁 Fin de la ronda "+rnd;
+  $("rtab").innerHTML="<tr><th>Jugador</th><th>Aciertos</th><th>Extra</th><th>Total</th></tr>"+P.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.rc}/${ROUND}</td><td>${win.includes(p)?"+"+extra:"–"}</td><td><b>${p.score}</b></td></tr>`).join("");
+  const last=qi+1>=order.length;
+  $("rnext").textContent=last?"Ver el podio":"Siguiente ronda";
+  $("rnext").onclick=()=>{P.forEach(p=>p.rc=0);if(last)podium();else{qi++;show("game");ask()}};
+  drawPlayers();show("round");
+}
+function podium(){
+  const s=P.slice().sort((a,b)=>b.score-a.score);
+  const med=["🥇","🥈","🥉"];
+  const pos=[1,0,2].filter(i=>s[i]);
+  $("podium").innerHTML=pos.map(i=>`<div class="pod p${i+1}"><div class="nm">${esc(s[i].name)}</div><div class="blk">${med[i]}<span>${s[i].score}</span><small>puntos</small></div></div>`).join("");
+  $("ftab").innerHTML="<tr><th>Jugador</th><th>Aciertos</th><th>Puntos</th></tr>"+s.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.ok}/${order.length}</td><td><b>${p.score}</b></td></tr>`).join("");
+  show("end");
+}
+</script>
+</body>
+</html>
